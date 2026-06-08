@@ -11,6 +11,9 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+permissions:
+  contents: write   # needed to create/attach the release on tag builds
+
 jobs:
   build:
     runs-on: windows-latest
