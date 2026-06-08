@@ -60,7 +60,28 @@ git clone <this repo> && cd thr-tone-architect
 python3 -m thr_architect --list      # sanity check
 ```
 
-## Usage
+## Windows app (no Python needed)
+
+Prefer a double-click app? Download **`THR-Tone-Architect.exe`** from the
+[Releases](../../releases) page (or the latest *Build Windows EXE* run under
+[Actions](../../actions) → artifacts). Run it, type the tone you want (e.g. *"warm boutique
+blues lead with light spring reverb"*), pick a save folder, and click **Generate Preset** —
+it shows the amp/cab/EQ it chose and writes the `.thrl6p`. It auto-detects your device ID
+from THR Remote when possible.
+
+The `.exe` is produced automatically by `.github/workflows/build-windows.yml` (PyInstaller on
+a Windows runner). To build it yourself on Windows:
+
+```bat
+pip install pyinstaller
+pyinstaller --onefile --windowed --name "THR-Tone-Architect" ^
+    --add-data "reference/thr_models.json;reference" gui.py
+```
+
+You can also run the app from source on any OS: `python3 gui.py` (or `python3 gui.py
+--console` for a text wizard).
+
+## Usage (command line)
 
 ```bash
 # Natural language

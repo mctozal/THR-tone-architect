@@ -21,9 +21,19 @@ named amp/cab/FX assets and 0.0-1.0 floats.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
-_REFERENCE_PATH = Path(__file__).resolve().parent.parent / "reference" / "thr_models.json"
+
+def _reference_path() -> Path:
+    """Locate thr_models.json, both in-repo and inside a PyInstaller bundle."""
+    bundle = getattr(sys, "_MEIPASS", None)  # set by PyInstaller at runtime
+    if bundle:
+        return Path(bundle) / "reference" / "thr_models.json"
+    return Path(__file__).resolve().parent.parent / "reference" / "thr_models.json"
+
+
+_REFERENCE_PATH = _reference_path()
 
 _DEFAULT = 50  # neutral 0-100 default for an unspecified knob
 
@@ -247,6 +257,59 @@ def build_preset(spec: dict) -> dict:
         "meta": dict(env["outer_meta"]),
         "schema": env["schema"],
         "version": env["version"],
+    }
+
+
+def amp_label(asset: str) -> str:
+    """Reverse-map an amp @asset to its display name, e.g. 'Modern Hi Gain'."""
+    for cat, models in _REF["amps"]["guitar"].items():
+        for model, a in models.items():
+            if a == asset:
+                return f"{cat} {model}"
+    for cat, a in _REF["amps"]["bass"].items():
+        if a == asset:
+            return f"{cat} Bass"
+    for mic, a in _REF["amps"]["acoustic"].items():
+        if a == asset:
+            return f"Acoustic ({mic})"
+    return asset
+
+
+def cab_name(spk_sim_type: int) -> str:
+    """Reverse-map a SpkSimType int to its cabinet name."""
+    if spk_sim_type >= 16:
+        return "BYPASS / no cab"
+    for name, val in _REF["cabinets"].items():
+        if name.startswith("_") or name in ("Flat", "BYPASS", "None"):
+            continue
+        if val == spk_sim_type:
+            return name
+    return f"SpkSimType {spk_sim_type}"
+
+
+def preset_summary(preset: dict) -> dict:
+    """Human-readable summary of a built preset (for UIs / logging)."""
+    tone = preset["data"]["tone"]
+    amp = tone["THRGroupAmp"]
+    active = []
+    label = {"THRGroupFX1Compressor": "Compressor", "THRGroupFX2Effect": "Modulation",
+             "THRGroupFX3EffectEcho": "Echo", "THRGroupFX4EffectReverb": "Reverb",
+             "THRGroupGate": "Gate"}
+    for grp, name in label.items():
+        blk = tone.get(grp, {})
+        if blk.get("@enabled"):
+            extra = blk.get("@asset", "")
+            active.append(f"{name} ({extra})" if extra and name != "Gate" else name)
+    return {
+        "name": preset["data"]["meta"]["name"],
+        "device": preset["data"]["device"],
+        "amp": amp_label(amp["@asset"]),
+        "amp_asset": amp["@asset"],
+        "cab": cab_name(tone["THRGroupCab"]["SpkSimType"]),
+        "gain": round(amp["Drive"] * 100),
+        "eq": {k: round(amp[k.capitalize()] * 100) for k in ("bass", "mid", "treble")},
+        "master": round(amp["Master"] * 100),
+        "active_fx": active,
     }
 
 

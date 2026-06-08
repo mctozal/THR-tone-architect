@@ -1,0 +1,48 @@
+name: Build Windows EXE
+
+# Builds THR-Tone-Architect.exe on a Windows runner.
+# - On every push/PR: builds and uploads the .exe as a downloadable artifact.
+# - On a tag like v1.0: also attaches the .exe to a GitHub Release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build + test deps
+        run: python -m pip install --upgrade pip pyinstaller pytest
+
+      - name: Sanity check (tests)
+        # Golden-fixture tests auto-skip without the THR Remote app; the rest must pass.
+        run: python -m pytest tests -q
+
+      - name: Build EXE
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name "THR-Tone-Architect"
+          --add-data "reference/thr_models.json;reference"
+          gui.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: THR-Tone-Architect-windows
+          path: dist/THR-Tone-Architect.exe
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/THR-Tone-Architect.exe
