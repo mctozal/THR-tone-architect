@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated presets (regenerate with the CLI / from_xlsx.py)
+output/*.thrl6p
+
+# Local Claude Code settings (machine-specific permissions)
+.claude/settings.local.json
+
+# macOS
+.DS_Store

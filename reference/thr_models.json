@@ -1,0 +1,133 @@
+{
+  "_about": "Reverse-engineered THR-II .thrl6p model/asset reference. Source: Yamaha THR Remote.app v1.6 binary + its 91 factory presets, cross-joined with the user's 'THR ii Preset Settings.xlsx' by preset name. All knob values in a .thrl6p are normalized floats 0.0-1.0; the THR Remote UI and the xlsx show them as 0-100 (divide by 100).",
+
+  "envelope": {
+    "_doc": "device MUST match the connected THR-II or THR Remote ignores the amp & cabinet on import (it still applies EQ/FX). 2359296 = this user's device (confirmed by deviceConnection.json lastDeviceID and their own CLEAN.thrl6p user memory). The app's bundled factory presets use 2359298, but third-party imports are matched strictly. Override per-preset via spec['device'].",
+    "device": 2359296,
+    "device_version": 22020194,
+    "schema": "L6Preset",
+    "version": 5,
+    "outer_meta": { "original": 0, "pbn": 0, "premium": 0 },
+    "default_tempo": 110,
+    "gate_threshold_db": {
+      "_doc": "THRGroupGate.Thresh is stored in dB. AssetDefs gives engine range exactly [-96, 0] linear, so a 0-100 UI value maps dB = (ui - 100) * 0.96 (ui 0 -> -96, ui 100 -> 0). Confirmed by factory pairs 59->-39, 65->-33, 83->-16.",
+      "slope": 0.96,
+      "ui_offset": 100,
+      "min_db": -96.0,
+      "max_db": 0.0,
+      "default_ui": 65
+    }
+  },
+
+  "amps": {
+    "_doc": "(category, model) -> amp @asset. AUTHORITATIVE: taken directly from the THR Remote app's AssetDefs.plist (engineID + friendlyNameLong like 'Modern Hi Gain'), NOT inferred from the xlsx. 3 categories x 8 positions (Clean/Crunch/Lead/Hi Gain/Special/Bass/Aco/Flat).",
+    "guitar": {
+      "Classic":  { "Clean": "THR10C_Deluxe",  "Crunch": "THR10C_DC30", "Lead": "THR10_Lead",    "Hi Gain": "THR10_Modern", "Special": "THR10_Brit" },
+      "Boutique": { "Clean": "THR10C_BJunior2", "Crunch": "THR30_SR101", "Lead": "THR30_Blondie", "Hi Gain": "THR30_FLead",  "Special": "THR10X_South" },
+      "Modern":   { "Clean": "THR30_Carmen",    "Crunch": "THR10C_Mini", "Lead": "THR10X_Brown1", "Hi Gain": "THR10X_Brown2","Special": "THR30_Stealth" }
+    },
+    "bass": { "Classic": "THR10_Bass_Eden_Marcus", "Boutique": "THR10_Bass_Mesa", "Modern": "THR30_JKBass2" },
+    "acoustic": {
+      "Condenser": "THR10_Aco_Condenser1",
+      "Dynamic": "THR10_Aco_Dynamic1",
+      "Tube": "THR10_Aco_Tube1",
+      "Nylon": "THR10_Aco_Nylon1"
+    },
+    "flat": { "default": "THR10_Flat", "Classic": "THR10_Flat", "Boutique": "THR10_Flat_B", "Modern": "THR10_Flat_V", "V": "THR10_Flat_V", "A": "THR10_Flat_A", "B": "THR10_Flat_B", "plain": "THR10_Flat" }
+  },
+
+  "cabinets": {
+    "_doc": "Cabinet name -> THRGroupCab.SpkSimType integer. AUTHORITATIVE: the ordered 'Cabinets' category in AssetDefs.plist (index == SpkSimType). 16 = BYPASS (no cab / flat).",
+    "British 4x12": 0,
+    "American 4x12": 1,
+    "Brown 4x12": 2,
+    "Vintage 4x12": 3,
+    "Fuel 4x12": 4,
+    "Juicy 4x12": 5,
+    "Mods 4x12": 6,
+    "American 2x12": 7,
+    "British 2x12": 8,
+    "British Blues 2x12": 9,
+    "Boutique 2x12": 10,
+    "Yamaha 2x12": 11,
+    "California 1x12": 12,
+    "American 1x12": 13,
+    "American 4x10": 14,
+    "Boutique 1x12": 15,
+    "None": 16,
+    "Flat": 16,
+    "BYPASS": 16
+  },
+
+  "fx": {
+    "_doc": "Each tone has 8 groups, all always present. Per-asset param lists are the EXACT keys the device uses; do not add keys. All listed params are 0.0-1.0 floats unless noted. @wetDry is the 'Mix' knob (0-100/100). @enabled toggles the block.",
+
+    "gate": {
+      "group": "THRGroupGate",
+      "asset": "noiseGate",
+      "params": ["Thresh", "Decay"]
+    },
+    "compressor": {
+      "group": "THRGroupFX1Compressor",
+      "asset": "RedComp",
+      "params": ["Sustain", "Level"],
+      "has_wetDry": false
+    },
+    "modulation": {
+      "group": "THRGroupFX2Effect",
+      "has_wetDry": true,
+      "types": {
+        "Chorus":   { "asset": "StereoSquareChorus", "params": ["Depth", "Feedback", "Freq", "Pre"] },
+        "Tremolo":  { "asset": "BiasTremolo",        "params": ["Depth", "Speed"] },
+        "Flanger":  { "asset": "L6Flanger",          "params": ["Depth", "Freq"] },
+        "Phaser":   { "asset": "Phaser",             "params": ["Feedback", "Speed"] }
+      }
+    },
+    "echo": {
+      "group": "THRGroupFX3EffectEcho",
+      "has_wetDry": true,
+      "types": {
+        "Tape":          { "asset": "TapeEcho",       "params": ["Time", "Bass", "Treble", "Feedback"] },
+        "Digital Delay": { "asset": "L6DigitalDelay", "params": ["Time", "Bass", "Treble", "Feedback"] }
+      }
+    },
+    "reverb": {
+      "group": "THRGroupFX4EffectReverb",
+      "has_wetDry": true,
+      "types": {
+        "Hall":   { "asset": "ReallyLargeHall", "params": ["Decay", "PreDelay", "Tone"] },
+        "Plate":  { "asset": "LargePlate1",     "params": ["Decay", "PreDelay", "Tone"] },
+        "Room":   { "asset": "SmallRoom1",      "params": ["Decay", "PreDelay", "Tone"] },
+        "Spring": { "asset": "StandardSpring",  "params": ["Time", "Tone"] }
+      }
+    },
+    "cab": {
+      "group": "THRGroupCab",
+      "asset": "speakerSimulator",
+      "params": ["SpkSimType"]
+    },
+    "amp": {
+      "group": "THRGroupAmp",
+      "params": ["Drive", "Bass", "Mid", "Treble", "Master"],
+      "_note": "Drive == the 'Gain' knob in the xlsx/UI."
+    }
+  },
+
+  "all_known_assets": {
+    "_doc": "Every valid @asset / SpkSimType, for validation. Extracted from the THR Remote binary.",
+    "amps": [
+      "THR10C_Deluxe", "THR10C_DC30", "THR10C_Mini", "THR10C_BJunior2",
+      "THR10X_Brown1", "THR10X_Brown2", "THR10X_South",
+      "THR10_Lead", "THR10_Modern", "THR10_Brit", "THR10_Flat", "THR10_Flat_A", "THR10_Flat_B", "THR10_Flat_V",
+      "THR10_Bass_Eden_Marcus", "THR10_Bass_Mesa",
+      "THR10_Aco_Condenser1", "THR10_Aco_Dynamic1", "THR10_Aco_Tube1", "THR10_Aco_Nylon1",
+      "THR30_Carmen", "THR30_SR101", "THR30_Blondie", "THR30_FLead", "THR30_Stealth", "THR30_JKBass2"
+    ],
+    "fx_assets": [
+      "noiseGate", "RedComp", "speakerSimulator",
+      "StereoSquareChorus", "L6SineChorus", "BiasTremolo", "L6Flanger", "Phaser",
+      "TapeEcho", "L6DigitalDelay",
+      "ReallyLargeHall", "LargePlate1", "SmallRoom1", "StandardSpring"
+    ]
+  }
+}
